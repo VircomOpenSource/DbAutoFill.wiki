@@ -1,7 +1,7 @@
 ## Structured Type
 Structured types are types that does not fit basic sql types, such as arrays (MSSQL) or tables. 
 You need to override FromSerializedString and GetEnumerator to implement your custom type. 
-### Example
+### Creating a Structured Type
 ```
 public class MyStructuredType : SqlStructuredType<MyObject> 
 {
@@ -26,9 +26,9 @@ public class MyStructuredType : SqlStructuredType<MyObject>
     {
         foreach (MyObject value in Records)
         {
-            SqlMetaData mdProperty = new SqlMetaData("Property", SqlDbType.NVarchar, 120);
-            SqlMetaData mdSecondProperty = new SqlMetaData("SecondProperty", SqlDbType.NVarchar, 120);
-            SqlMetaData mdThirdProperty = new SqlMetaData("ThirdProperty", SqlDbType.NVarchar, 120); 
+            SqlMetaData mdProperty = new SqlMetaData("PropertyColumnName", SqlDbType.NVarchar, 120);
+            SqlMetaData mdSecondProperty = new SqlMetaData("SecondPropertyColumnName", SqlDbType.NVarchar, 120);
+            SqlMetaData mdThirdProperty = new SqlMetaData("ThirdPropertyColumnName", SqlDbType.NVarchar, 120); 
             // ... 
             SqlDataRecord record = new SqlDataRecord(mdProperty, mdSecondProperty, mdThirdProperty);
             record.SetSqlString(0, new SqlString(value.Property));
@@ -42,4 +42,5 @@ public class MyStructuredType : SqlStructuredType<MyObject>
 ```
 
 ## Other Databases
-In case of other database, you'll need to derive from DbStructuredType. See how with the SqlStructuredType source code (MSSQL).
+In case of other database, you'll need to derive from DbStructuredType.   
+See how with the [SqlStructuredType source code](https://github.com/VircomOpenSource/DbAutoFill/blob/master/Types/SqlStructuredType.cs) (MSSQL).
