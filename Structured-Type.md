@@ -1,6 +1,6 @@
 ## Structured Type
-* [Creating a Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Custom-Structured-Type#creating-a-structured-type)
-* [Other Database Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Custom-Structured-Type#other-databases)
+* [Creating a Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Structured-Type#creating-a-structured-type)
+* [Other Database Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Structured-Type#other-databases)
 
 Structured types are types that does not fit basic sql types, such as arrays (MSSQL) or tables. In the .NET world, it would typically be DataTable or List. In fact, a set is a structured type.  
   
