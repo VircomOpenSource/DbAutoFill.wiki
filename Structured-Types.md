@@ -1,4 +1,7 @@
 ## Structured Type
+* [Creating a Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Custom-Structured-Type#creating-a-structured-type)
+* [Other Database Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Custom-Structured-Type#other-databases)
+
 Structured types are types that does not fit basic sql types, such as arrays (MSSQL) or tables. 
 You need to override FromSerializedString and GetEnumerator to implement your custom type. 
 ### Creating a Structured Type
