@@ -109,7 +109,3 @@ public class MyObject
     public StructuredHumanList { get; set; } // From here, DbAutoFill will take care of feeding and obtaining data.
 }
 ```
-
-## Other Databases
-In case of other database, you'll need to derive from DbStructuredType.   
-See how with the [SqlStructuredType source code](https://github.com/VircomOpenSource/DbAutoFill/blob/master/Types/SqlStructuredType.cs) (MSSQL).
