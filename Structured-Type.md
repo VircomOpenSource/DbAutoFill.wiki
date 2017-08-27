@@ -1,15 +1,43 @@
 ## Structured Type
+* [Adding Vendor Support (Other Databases)](https://github.com/VircomOpenSource/DbAutoFill/wiki/Structured-Type/_edit#adding-vendor-support)
 * [Creating a Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Structured-Type#creating-a-structured-type)
-* [Other Database Structured Type](https://github.com/VircomOpenSource/DbAutoFill/wiki/Structured-Type#other-databases)
 
-Structured types are types that does not fit basic sql types, such as arrays (MSSQL) or tables. In the .NET world, it would typically be DataTable or List. In fact, a set is a structured type.  
+
+A structured type is a type that is too complex to be automatically recognized by the ADO.NET framework. Such types are typically:
+* `List<>`
+* `T[]`
+* `MyCustomObject`
   
-The library allows the implementation of your custom structured type for a given database. Note that, to support a structured type, **you might need to implement it in your database as well.**
+To permit the usage of these, you'll need to wrap them in a structure. DbAutoFill allows extending receiving types through the inheritance of a DbStructuredType child. 
 
-### Creating a Structured Type
-#### SQL Side (SQL Server Example)
-A structured type must match a type on your database.   
-Therefore, you'll need to have already or create it. Here's a table type in SQL Server for a Structured Human.
+### Adding Vendor Support
+If you're not using MSSQL, you will need to implement a `DbStructuredType` to define how to add a parameter to the and what kind of `DataRecord` you'll be using (according to your driver / adapter). 
+To achieve so, look how `SqlStructuredType<T>` is achieved (MSSQL):
+```
+    /// <summary>
+    /// SqlStructuredType for MSSQL
+    /// </summary>
+    /// <typeparam name="TData">Inner CLR datatype</typeparam>
+    public abstract class SqlStructuredType<TData> : DbStructuredType<TData, SqlDataRecord>
+    {
+        public override void SetParameterValue(IDbDataParameter parameter)
+        {
+            if (parameter == null)
+                throw new ArgumentNullException("parameter");
+
+            if (!(parameter is SqlParameter))
+                throw new ArgumentException("Parameter must be of SqlParameter type for SqlStructuredType.", "parameter");
+
+            SqlParameter p = parameter as SqlParameter;
+
+            p.Value = this;
+            p.SqlDbType = SqlDbType.Structured;
+        }
+}
+```
+### Implementing a Structured Type
+#### On The Database (MSSQL)
+A structured type might need to be mapped on the database (depending how data is communicated). If you're not serializing through strings, but using the "native" approach, you might need to define the type in your database. On MSSQL, this approach requires to create a custom type within your schema / database. Typically, your type would correspond to a table-type. Below is an example of a MSSQL custom type, implementing the StructuredHuman type.
 ```
 CREATE TYPE [myschema].[StructuredHuman] AS TABLE 
 (
@@ -17,9 +45,10 @@ CREATE TYPE [myschema].[StructuredHuman] AS TABLE
 	[LastName] NVARCHAR(260)
 );
 ```
-#### .NET Side (C# Example)
-On the .NET side, you'll need two (2) entities. The first one is the tuple (or record). In our example, it'd be a StructuredHuman: 
+#### In The .NET Code
+On the .NET side, you'll need two (2) entities. The first one is the tuple (or record). It needs to correspond exactly to the type definition (fields type and name). For a `StructuredHuman`, you'd have the class below:
 ```
+// Code: C#
 public class StructuredHuman
 {
     public string FirstName;
@@ -27,7 +56,9 @@ public class StructuredHuman
 }
 ```
   
-Once your basic tuple is implemented, you'll need to implement the structured type itself. You'll need to override **FromSerializedString** and **GetEnumerator** to implement your custom type, where **FromSerializedString** is responsible of filling your structured type with data coming from the database serialized as string and **GetEnumator** is responsible to enumerate the DbRecords to save the object in the database.
+Once your basic tuple is implemented, you'll need to implement the structured type itself, which is usually a set of tuples. You'll need to implement:
+* **FromSerializedString** : Defines how the collection is filled from a serialized set as string. Not mandatory if you're never pulling data from the database. 
+* **GetEnumerator** : Required to get the elements encoded as proper data records (e.g. For MSSQL, it'd be `SqlDataRecord`).
 ```
 public class StructuredHumanList : SqlStructuredType<StructuredHuman> 
 {
